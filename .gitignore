@@ -1,4 +1,9 @@
 pycache/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.py[cod]
 *.pt
 *.pth
 *.log
