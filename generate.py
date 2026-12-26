@@ -15,6 +15,7 @@ model = MiniGPT(
 model.load_state_dict(torch.load("model.pth", map_location=device, weights_only=True))
 model.eval()
 
+@torch.no_grad()
 def generate(start_text, max_new_words=20, temperature=0.8, top_k=10):
     idx = torch.tensor([tokenizer.encode(start_text)], dtype=torch.long).to(device)
 
@@ -25,7 +26,8 @@ def generate(start_text, max_new_words=20, temperature=0.8, top_k=10):
         logits = logits[:, -1, :] / temperature
 
         if top_k is not None:
-            v, ix = torch.topk(logits, top_k)
+            k = min(top_k, logits.shape[-1])
+            v, ix = torch.topk(logits, k)
             mask = torch.full_like(logits, float('-inf'))
             mask.scatter_(1, ix, v)
             logits = mask
