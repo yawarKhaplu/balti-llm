@@ -7,6 +7,7 @@ required = ['adapter_model.safetensors','adapter_config.json','base_config.json'
             'chat_template.jinja','special_tokens_map.json','merges.txt','vocab.json','added_tokens.json']
 files = [folder/name for name in required]
 files.extend([Path('scripts/download_base.py'),Path('scripts/chat.py'),Path('scripts/local_model.py'),
+              Path('scripts/chat_store.py'),
               Path('requirements-v001.txt'),Path('docs/local-training.md')])
 if (folder/'evaluation-summary.json').exists():
     files.append(folder/'evaluation-summary.json')

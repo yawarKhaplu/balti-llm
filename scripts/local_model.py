@@ -6,7 +6,9 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel
 
 BASE = Path('models/base')
-MODEL = Path(os.environ.get('BALTI_MODEL','models/baltiai-0.0.1'))
+FULL_MODEL = Path('runs/full/baltiai-0.0.1')
+DEFAULT_MODEL = FULL_MODEL if (FULL_MODEL/'adapter_model.safetensors').is_file() else Path('models/baltiai-0.0.1')
+MODEL = Path(os.environ.get('BALTI_MODEL', DEFAULT_MODEL))
 names = {'english':'English','urdu':'Urdu','balti_roman':'Roman Balti','balti_urdu':'Balti in Urdu script'}
 tasks = ['chat','chat_urdu','english-balti_roman','english-balti_urdu','urdu-balti_urdu',
          'balti_roman-balti_urdu','balti_roman-english','balti_urdu-urdu']
@@ -25,6 +27,9 @@ def load(adapter=None):
     return tok,model.eval()
 
 def prompt(tok,task,text,history=()):
+    if task == 'qwen':
+        messages = [*history,dict(role='user',content=text)]
+        return tok.apply_chat_template(messages,add_generation_prompt=True,enable_thinking=False)
     if task.startswith('chat'):
         instruction = 'Reply in '+names['balti_urdu' if task=='chat_urdu' else 'balti_roman']+'.'
     else:
@@ -34,7 +39,7 @@ def prompt(tok,task,text,history=()):
     return tok.apply_chat_template(messages,add_generation_prompt=True,enable_thinking=False)
 
 @torch.inference_mode()
-def reply(tok,model,task,text,history=(),limit=96):
+def reply(tok,model,task,text,history=(),limit=96,stats=None):
     ids = prompt(tok,task,text,history)
     while len(ids)>1024 and history:
         history = history[2:]
@@ -44,4 +49,6 @@ def reply(tok,model,task,text,history=(),limit=96):
     x = torch.tensor([ids])
     y = model.generate(x,attention_mask=torch.ones_like(x),max_new_tokens=limit,
                        do_sample=False,pad_token_id=tok.pad_token_id)
+    if stats is not None:
+        stats.update(prompt_tokens=len(ids), completion_tokens=y.shape[-1]-len(ids))
     return tok.decode(y[0,len(ids):],skip_special_tokens=True).strip()

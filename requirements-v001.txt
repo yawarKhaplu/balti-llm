@@ -8,3 +8,4 @@ datasets>=4.4,<5
 safetensors
 fastapi
 uvicorn
+psycopg[binary]==3.2.13
