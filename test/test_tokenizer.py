@@ -1,4 +1,5 @@
 from tokenizer.tokenizer import CharTokenizer
+
 tokenizer = CharTokenizer()
 
 text = "nga balti zaban"
