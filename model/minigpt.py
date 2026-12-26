@@ -18,8 +18,8 @@ class MiniGPT(nn.Module):
         self.position_embedding = nn.Embedding(block_size, n_embd)
 
         # transformer blocks
-        self.blocks = nn.Sequential(
-            *[TransformerBlock(n_embd, n_head) for _ in range(n_layer)]
+        self.blocks = nn.ModuleList(
+            [TransformerBlock(n_embd, n_head) for _ in range(n_layer)]
         )
 
         # final layer norm + head
@@ -38,8 +38,12 @@ class MiniGPT(nn.Module):
         pos_emb = self.position_embedding(torch.arange(T, device=idx.device))
         x = tok_emb + pos_emb
 
-        # transformer
-        x = self.blocks(x)
+        # transformer (causal)
+        causal_mask = torch.triu(
+            torch.ones(T, T, device=idx.device), diagonal=1
+        ).bool()
+        for block in self.blocks:
+            x = block(x, attn_mask=causal_mask)
 
         # output
         x = self.ln_f(x)
@@ -72,8 +76,8 @@ class TransformerBlock(nn.Module):
         )
         self.ln2 = nn.LayerNorm(n_embd)
 
-    def forward(self, x):
-        attn_out, _ = self.attn(x, x, x)
+    def forward(self, x, attn_mask=None):
+        attn_out, _ = self.attn(x, x, x, attn_mask=attn_mask)
         x = self.ln1(x + attn_out)
 
         ff_out = self.ff(x)

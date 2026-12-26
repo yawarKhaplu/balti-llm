@@ -9,3 +9,6 @@ __pycache__/
 *.log
 .env
 data/raw/
+__pycache__/
+model/__pycache__/
+*.py[cod]
