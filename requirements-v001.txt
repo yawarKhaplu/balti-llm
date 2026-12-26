@@ -1,0 +1,10 @@
+openpyxl
+psutil
+torch==2.8.0
+transformers==4.57.3
+peft==0.18.0
+trl==0.25.1
+datasets>=4.4,<5
+safetensors
+fastapi
+uvicorn
