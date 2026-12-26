@@ -52,6 +52,7 @@ export default function Chat(){
   }
   return <main>
     <header><strong>BaltiAI</strong><small>0.0.1 · LOCAL</small>
+      <a href="/review">Review replies</a>
       <button disabled={busy} onClick={reset}>New chat</button></header>
     <select aria-label="Language and task" value={task} disabled={busy} onChange={e=>{mode(e.target.value);reset()}}>
       {Object.entries(modes).map(([k,v])=><option key={k} value={k}>{v}</option>)}

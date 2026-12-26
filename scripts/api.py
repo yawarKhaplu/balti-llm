@@ -8,8 +8,10 @@ from uuid import UUID, uuid4
 from time import monotonic
 import logging
 import psycopg
+from review_api import router as review_router
 
 app = FastAPI()
+app.include_router(review_router)
 lock = Lock()
 tok,model = load(MODEL)
 revision = (BASE/'revision.txt').read_text().strip()
@@ -60,7 +62,7 @@ def chat(q:Query):
             else:
                 answer = reply(tok,model,q.task,q.text,history,stats=stats)
     except ValueError as error:
-        finish_turn(turn_id, elapsed(), error=str(error))
+        finish_turn(turn_id, elapsed(), stats=stats, error=str(error))
         raise HTTPException(400,str(error)) from error
     except Exception as error:
         finish_turn(turn_id, elapsed(), error=type(error).__name__)

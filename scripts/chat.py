@@ -35,6 +35,11 @@ while True:
             turn_id = store.start_turn(session_id,args.task,text,str(args.model),revision)
         try:
             answer = reply(tok,model,args.task,text,history,stats=stats)
+        except ValueError as error:
+            if store:
+                store.finish_turn(turn_id,round((monotonic()-started)*1000),stats=stats,error=str(error))
+            print(f'BaltiAI: {error}')
+            continue
         except Exception as error:
             if store:
                 store.finish_turn(turn_id,round((monotonic()-started)*1000),error=type(error).__name__)

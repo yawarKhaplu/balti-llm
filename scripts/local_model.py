@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+import unicodedata
 os.environ['HF_HUB_OFFLINE'] = '1'
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -39,7 +40,7 @@ def prompt(tok,task,text,history=()):
     return tok.apply_chat_template(messages,add_generation_prompt=True,enable_thinking=False)
 
 @torch.inference_mode()
-def reply(tok,model,task,text,history=(),limit=96,stats=None):
+def reply(tok,model,task,text,history=(),limit=96,stats=None,enforce_script=True):
     ids = prompt(tok,task,text,history)
     while len(ids)>1024 and history:
         history = history[2:]
@@ -51,4 +52,11 @@ def reply(tok,model,task,text,history=(),limit=96,stats=None):
                        do_sample=False,pad_token_id=tok.pad_token_id)
     if stats is not None:
         stats.update(prompt_tokens=len(ids), completion_tokens=y.shape[-1]-len(ids))
-    return tok.decode(y[0,len(ids):],skip_special_tokens=True).strip()
+    answer = tok.decode(y[0,len(ids):],skip_special_tokens=True).strip()
+    if enforce_script and task in ('chat', 'english-balti_roman') and any(
+        unicodedata.category(char).startswith('L')
+        and not unicodedata.name(char, '').startswith('LATIN ')
+        for char in answer
+    ):
+        raise ValueError('The model replied in the wrong script for Roman Balti. Try rephrasing your message.')
+    return answer

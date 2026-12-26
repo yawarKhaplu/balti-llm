@@ -1,0 +1,17 @@
+.review { max-width: 900px }
+.review header a { margin-inline-start: auto }
+.review h1 { margin-bottom: 10px }
+.review h2 { margin: 0; font-size: 1rem }
+.review-progress, .review nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px }
+.review progress { accent-color: #19564a; flex: 1 }
+.review nav button { margin: 0 }
+.review-prompt, .review-answers article { padding: 16px; border: 1px solid #ccd6ce; border-radius: 12px; background: white }
+.review-answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
+.review-answers article { margin-bottom: 0 }
+.review form { display: flex; flex-direction: column; align-items: stretch; gap: 12px }
+.review fieldset { border: 1px solid #ccd6ce; border-radius: 12px; margin: 0 }
+.review-votes { display: flex; flex-wrap: wrap; gap: 14px }
+.review-votes input { margin-right: 6px; accent-color: #19564a }
+.review textarea { font: inherit; color: inherit; border: 1px solid #ccd6ce; border-radius: 12px; padding: 10px; resize: vertical }
+.review button:disabled { opacity: .55; cursor: default }
+@media (max-width: 560px) { .review-answers { grid-template-columns: 1fr } }
